@@ -1,7 +1,7 @@
 # yandex-market-api — Claude/Agent Skill для Yandex Market Partner API
 
 Skill-репозиторий: полный официальный OpenAPI 3.0 спек партнёрского API Яндекс
-Маркета (155 путей / 165 операций) + CLI для навигации по нему.
+Маркета (167 путей / 177 операций на 29.12.2026) + CLI для навигации по нему.
 
 - [SKILL.md](SKILL.md) — точка входа для агента: авторизация, businessId vs campaignId,
   модели размещения, грабли.
@@ -14,11 +14,15 @@ Skill-репозиторий: полный официальный OpenAPI 3.0 с
 
 ## Обновление спека
 
-Спек пересобирается скриптом из внешней обёртки (`../tools/build_spec.py`):
+Снимок собран из [официальной ревизии `f177e3ce6c`](https://github.com/yandex-market/yandex-market-partner-api/tree/f177e3ce6cc4b8b31736ad973937b1fb6ded908e/openapi). Для повторной сборки из корня навыка нужны Node.js, Python 3 и доступ к GitHub:
 
 ```bash
-python3 ../tools/build_spec.py            # скачивает репо + npx @redocly/cli bundle
-python3 ../tools/build_spec.py --bundled /path/to/bundled.json  # без сети и node
+revision=f177e3ce6cc4b8b31736ad973937b1fb6ded908e
+dir=$(mktemp -d)
+curl -fLsS "https://codeload.github.com/yandex-market/yandex-market-partner-api/tar.gz/$revision" -o "$dir/source.tar.gz" &&
+tar -xzf "$dir/source.tar.gz" -C "$dir" &&
+npx --yes @redocly/cli@2.99.0 bundle "$dir/yandex-market-partner-api-$revision/openapi/openapi.yaml" -o "$dir/bundled.json" &&
+python3 scripts/build_spec.py --bundled "$dir/bundled.json" --revision "$revision"
 ```
 
-Для бандла мульти-файлового спека нужен Node.js (`npx @redocly/cli`).
+Для обновления замени `revision` на полный SHA ветки `main` источника. Последняя команда работает без сети, добавляет `x-ym-section`, записывает ревизию в `x-source` и пересобирает индекс. Сверь изменения путей, моделей, `deprecated` и примеров в `SKILL.md`; проверь `python3 scripts/lookup_endpoint.py tags`.

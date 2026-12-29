@@ -1,14 +1,14 @@
 # Yandex Market Partner API — индекс категорий
 
-Источник: официальный репозиторий `github.com/yandex-market/yandex-market-partner-api`. Полный спек: [yandex-market-openapi.json](./yandex-market-openapi.json) (~1.4 МБ, 155 путей / 165 операций).
+Источник: [официальный репозиторий, `f177e3ce6c`](https://github.com/yandex-market/yandex-market-partner-api/tree/f177e3ce6cc4b8b31736ad973937b1fb6ded908e/openapi). Полный спек: [yandex-market-openapi.json](./yandex-market-openapi.json) (167 путей / 177 операций).
 
 **Не читай OpenAPI целиком.** Используй `scripts/lookup_endpoint.py` (`tags`/`search`/`show`).
 
-В квадратных скобках — модели размещения, к которым применим метод (fbs/fby/dbs/express; laas — отдельная логистика). Пусто = применим везде или модель неважна.
+В квадратных скобках — теги моделей размещения из спецификации. Если их нет, проверь применимость метода по описанию.
 
 Категории отсортированы по числу эндпоинтов.
 
-## reports (27)
+## reports (28)
 
 - `POST   /v1/businesses/{businessId}/reports/marketing-detalization/generate` — Отчет по счету маркетинга [fby,dbs,fbs,express,laas]
 - `POST   /v1/reports/documents/barcodes/generate` — Получение файла со штрихкодами [fby,laas]
@@ -23,11 +23,11 @@
 - `POST   /v2/reports/goods-movement/generate` — Отчет по движению товаров [fby,laas]
 - `POST   /v2/reports/goods-prices/generate` — Отчет «Цены» [fby,fbs,dbs,express]
 - `POST   /v2/reports/goods-realization/generate` — Отчет по реализации [fby,fbs,express,dbs]
-- `POST   /v2/reports/goods-turnover/generate` — Отчет по оборачиваемости [fby]
-- `GET    /v2/reports/info/{reportId}` — Получение заданного отчета или документа [fby,dbs,fbs,express,laas]
+- `POST   /v2/reports/goods-turnover/generate` — Отчет по оборачиваемости [fby] ⚠️ deprecated
+- `GET    /v2/reports/info/{reportId}` — Получение заданного отчета или документа [fby,dbs,fbs,express,laas] ⚠️ deprecated
 - `POST   /v2/reports/jewelry-fiscal/generate` — Отчет по заказам с ювелирными изделиями [fby,fbs,dbs,express]
 - `POST   /v2/reports/key-indicators/generate` — Отчет по ключевым показателям [fby,fbs,dbs,express]
-- `POST   /v2/reports/sales-geography/generate` — Отчет по географии продаж [fby,fbs,dbs,express]
+- `POST   /v2/reports/sales-geography/generate` — Отчет по географии продаж [fby,fbs,dbs,express] ⚠️ deprecated
 - `POST   /v2/reports/shelf-statistics/generate` — Отчет по полкам [fby,fbs,dbs,express]
 - `POST   /v2/reports/shows-boost/generate` — Отчет по бусту показов [fby,fbs,dbs,express]
 - `POST   /v2/reports/shows-sales/generate` — Отчет «Аналитика продаж» [fby,dbs,fbs,express]
@@ -36,16 +36,17 @@
 - `POST   /v2/reports/united-netting/generate` — Отчет по платежам [fby,dbs,fbs,express]
 - `POST   /v2/reports/united-orders/generate` — Отчет по заказам [fby,fbs,dbs,express]
 - `POST   /v2/reports/united-returns/generate` — Отчет по невыкупам и возвратам [fby,fbs,dbs,express,laas]
+- `POST   /v3/businesses/{businessId}/reports/info` — Получение информации об отчетах и документах кабинета [fby,dbs,fbs,express,laas]
 - `POST   /v3/businesses/{businessId}/reports/stocks/generate` — Отчет по остаткам на складах партнера [fbs,dbs,express]
 
 ## orders (16)
 
-- `POST   /v1/businesses/{businessId}/orders` — Информация о заказах в кабинете [fbs,dbs,fby,express,laas]
+- `POST   /v1/businesses/{businessId}/orders` — Информация о заказах в кабинете [fbs,dbs,fby,express,laas,trai]
 - `POST   /v1/campaigns/{campaignId}/orders/create` — Создание заказа [laas]
 - `POST   /v1/campaigns/{campaignId}/orders/update` — Изменение заказа [laas]
 - `POST   /v1/campaigns/{campaignId}/orders/update-options` — Получение временных интервалов для изменения заказа [laas]
 - `GET    /v2/campaigns/{campaignId}/orders` — Информация о заказах в магазине [fbs,dbs,fby,express,laas] ⚠️ deprecated
-- `POST   /v2/campaigns/{campaignId}/orders/status-update` — Изменение статусов нескольких заказов [fbs,dbs,laas,express]
+- `POST   /v2/campaigns/{campaignId}/orders/status-update` — Изменение статусов нескольких заказов [fbs,dbs,laas,express,trai]
 - `GET    /v2/campaigns/{campaignId}/orders/{orderId}` — Информация об одном заказе в магазине [fby,fbs,dbs,express,laas] ⚠️ deprecated
 - `PUT    /v2/campaigns/{campaignId}/orders/{orderId}/boxes` — Подготовка заказа [fbs,express,dbs]
 - `PUT    /v2/campaigns/{campaignId}/orders/{orderId}/cancellation/accept` — Отмена заказа покупателем [dbs]
@@ -54,8 +55,8 @@
 - `POST   /v2/campaigns/{campaignId}/orders/{orderId}/external-id` — Передача внешнего идентификатора заказа [fbs,dbs,express]
 - `PUT    /v2/campaigns/{campaignId}/orders/{orderId}/identifiers` — Передача кодов маркировки единиц товара [dbs]
 - `POST   /v2/campaigns/{campaignId}/orders/{orderId}/identifiers/status` — Статусы проверки кодов маркировки [fbs,express,laas]
-- `PUT    /v2/campaigns/{campaignId}/orders/{orderId}/items` — Удаление товаров из заказа или уменьшение их числа [dbs]
-- `PUT    /v2/campaigns/{campaignId}/orders/{orderId}/status` — Изменение статуса одного заказа [fbs,dbs,laas,express]
+- `PUT    /v2/campaigns/{campaignId}/orders/{orderId}/items` — Удаление товаров из заказа или уменьшение их числа [dbs,trai]
+- `PUT    /v2/campaigns/{campaignId}/orders/{orderId}/status` — Изменение статуса одного заказа [fbs,dbs,laas,express,trai]
 
 ## shipments (12)
 
@@ -83,6 +84,17 @@
 - `POST   /v2/campaigns/{campaignId}/orders/{orderId}/returns/{returnId}/decision/submit` — Передача решения по возврату [dbs,fbs,express,fby]
 - `GET    /v2/campaigns/{campaignId}/orders/{orderId}/returns/{returnId}/decision/{itemId}/image/{imageHash}` — Получение фотографий товаров в возврате [fbs,dbs,express,fby]
 - `GET    /v2/campaigns/{campaignId}/returns` — Список невыкупов и возвратов [fbs,dbs,express,fby,laas]
+
+## content (8)
+
+- `POST   /v2/businesses/{businessId}/offer-cards` — Получение информации о заполненности карточек магазина [dbs,fby,fbs,express,laas]
+- `POST   /v2/businesses/{businessId}/offer-cards/update` — Редактирование категорийных характеристик товара [dbs,fby,fbs,express,laas]
+- `POST   /v2/businesses/{businessId}/size-tables` — Таблицы размеров по идентификаторам [dbs,fby,fbs,express,laas]
+- `POST   /v2/businesses/{businessId}/size-tables/charts` — Размерные сетки и обмеры для таблиц размеров [dbs,fby,fbs,express,laas]
+- `POST   /v2/businesses/{businessId}/size-tables/create` — Создание таблиц размеров [dbs,fby,fbs,express,laas]
+- `POST   /v2/businesses/{businessId}/size-tables/suggest` — Подбор таблиц размеров [dbs,fby,fbs,express,laas]
+- `POST   /v2/businesses/{businessId}/size-tables/update` — Обновление таблиц размеров [dbs,fby,fbs,express,laas]
+- `POST   /v2/category/{categoryId}/parameters` — Списки характеристик товаров по категориям [dbs,fby,fbs,express,laas]
 
 ## chats (7)
 
@@ -112,6 +124,15 @@
 - `POST   /v2/businesses/{businessId}/goods-feedback/comments/update` — Добавление нового или изменение созданного комментария [fby,fbs,dbs,express]
 - `POST   /v2/businesses/{businessId}/goods-feedback/skip-reaction` — Пропуск реакции на отзывы [fby,fbs,dbs,express]
 
+## prices (6)
+
+- `POST   /v2/businesses/{businessId}/offer-prices` — Просмотр цен на указанные товары во всех магазинах [fby,fbs,dbs,express,laas]
+- `POST   /v2/businesses/{businessId}/offer-prices/updates` — Установка цен на товары для всех магазинов [fby,fbs,dbs,express,laas] ⚠️ deprecated
+- `GET    /v2/campaigns/{campaignId}/offer-prices` — Список цен [fby,fbs,dbs,express] ⚠️ deprecated
+- `POST   /v2/campaigns/{campaignId}/offer-prices` — Просмотр цен на указанные товары в конкретном магазине [fby,fbs,dbs,express,laas]
+- `POST   /v2/campaigns/{campaignId}/offer-prices/updates` — Установка цен на товары в конкретном магазине [fby,fbs,dbs,express,laas] ⚠️ deprecated
+- `POST   /v3/businesses/{businessId}/offer-prices/update` — Установка общих цен и цен в отдельных магазинах [fby,fbs,dbs,express,laas]
+
 ## warehouses (6)
 
 - `GET    /v2/businesses/{businessId}/warehouses` — Список складов и групп складов [fbs,dbs,express] ⚠️ deprecated
@@ -137,13 +158,13 @@
 - `GET    /v2/campaigns/{campaignId}/outlets/{outletId}` — Информация об одной точке продаж [dbs]
 - `PUT    /v2/campaigns/{campaignId}/outlets/{outletId}` — Изменение информации о точке продаж [dbs]
 
-## prices (5)
+## stocks (5)
 
-- `POST   /v2/businesses/{businessId}/offer-prices` — Просмотр цен на указанные товары во всех магазинах [fby,fbs,dbs,express,laas]
-- `POST   /v2/businesses/{businessId}/offer-prices/updates` — Установка цен на товары для всех магазинов [fby,fbs,dbs,express,laas]
-- `GET    /v2/campaigns/{campaignId}/offer-prices` — Список цен [fby,fbs,dbs,express] ⚠️ deprecated
-- `POST   /v2/campaigns/{campaignId}/offer-prices` — Просмотр цен на указанные товары в конкретном магазине [fby,fbs,dbs,express,laas]
-- `POST   /v2/campaigns/{campaignId}/offer-prices/updates` — Установка цен на товары в конкретном магазине [fby,fbs,dbs,express,laas]
+- `POST   /v2/campaigns/{campaignId}/offers/stocks` — Информация об остатках и оборачиваемости [fby,fbs,dbs,express,laas]
+- `PUT    /v2/campaigns/{campaignId}/offers/stocks` — Передача информации об остатках [fbs,dbs,express] ⚠️ deprecated
+- `POST   /v3/businesses/{businessId}/offers/stocks` — Информация об остатках [fbs,dbs,express]
+- `POST   /v3/businesses/{businessId}/offers/stocks/update` — Передача информации об остатках [fbs,dbs,express] ⚠️ deprecated
+- `POST   /v4/businesses/{businessId}/offers/stocks/update` — Передача остатков на складах и в группах складов [fbs,dbs,express]
 
 ## bids (4)
 
@@ -151,6 +172,13 @@
 - `POST   /v2/businesses/{businessId}/bids/info` — Информация об установленных ставках [dbs,fbs,fby,express]
 - `POST   /v2/businesses/{businessId}/bids/recommendations` — Рекомендованные ставки для заданных товаров [dbs,fbs,fby,express]
 - `PUT    /v2/campaigns/{campaignId}/bids` — Включение буста продаж и установка ставок для магазина [dbs,fbs,express,fby]
+
+## documents (4)
+
+- `POST   /v1/businesses/{businessId}/offers/documents` — Получение документов [dbs,fby,fbs,express,laas]
+- `POST   /v1/businesses/{businessId}/offers/documents/create` — Создание документов [dbs,fby,fbs,express,laas]
+- `POST   /v1/businesses/{businessId}/offers/documents/delete` — Удаление документов [dbs,fby,fbs,express,laas]
+- `POST   /v1/businesses/{businessId}/offers/documents/update` — Обновление документов [dbs,fby,fbs,express,laas]
 
 ## offers (4)
 
@@ -180,24 +208,11 @@
 - `GET    /v2/regions/{regionId}` — Информация о регионе [fby,fbs,dbs,express,laas]
 - `GET    /v2/regions/{regionId}/children` — Информация о дочерних регионах [fby,fbs,dbs,express,laas]
 
-## stocks (4)
-
-- `POST   /v2/campaigns/{campaignId}/offers/stocks` — Информация об остатках и оборачиваемости [fby,fbs,dbs,express,laas]
-- `PUT    /v2/campaigns/{campaignId}/offers/stocks` — Передача информации об остатках [fbs,dbs,express]
-- `POST   /v3/businesses/{businessId}/offers/stocks` — Информация об остатках [fbs,dbs,express]
-- `POST   /v3/businesses/{businessId}/offers/stocks/update` — Передача информации об остатках [fbs,dbs,express]
-
 ## campaigns (3)
 
 - `GET    /v2/campaigns` — Список магазинов пользователя [dbs,express,fbs,fby,laas]
 - `GET    /v2/campaigns/{campaignId}` — Информация о магазине [dbs,express,fbs,fby,laas]
 - `GET    /v2/campaigns/{campaignId}/settings` — Настройки магазина [dbs,fbs,express,fby,laas]
-
-## content (3)
-
-- `POST   /v2/businesses/{businessId}/offer-cards` — Получение информации о заполненности карточек магазина [dbs,fby,fbs,express,laas]
-- `POST   /v2/businesses/{businessId}/offer-cards/update` — Редактирование категорийных характеристик товара [dbs,fby,fbs,express,laas]
-- `POST   /v2/category/{categoryId}/parameters` — Списки характеристик товаров по категориям [dbs,fby,fbs,express,laas]
 
 ## goods-questions (3)
 

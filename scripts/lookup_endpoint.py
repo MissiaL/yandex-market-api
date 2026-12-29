@@ -25,6 +25,8 @@ from pathlib import Path
 
 SPEC_PATH = Path(__file__).resolve().parent.parent / "references" / "yandex-market-openapi.json"
 
+METHODS = ("get", "post", "put", "delete", "patch", "options", "head", "trace")
+
 
 def load_spec() -> dict:
     with SPEC_PATH.open() as f:
@@ -55,7 +57,7 @@ def _search_once(spec: dict, needle: str, tag_filter: str):
     hits = []
     for path, methods in spec["paths"].items():
         for method, op in methods.items():
-            if method not in ("get", "post", "put", "delete", "patch"):
+            if method not in METHODS:
                 continue
             tags = [t.lower() for t in op.get("tags", [])]
             if tag_filter and not any(tag_filter in t for t in tags):
@@ -128,7 +130,10 @@ def cmd_show(spec: dict, args) -> int:
                 merged.append(p)
         return merged
 
-    target_methods = [args.method.lower()] if args.method else [m for m in methods if m in ("get", "post", "put", "delete", "patch")]
+    target_methods = [args.method.lower()] if args.method else [m for m in methods if m in METHODS]
+    if args.method and (target_methods[0] not in METHODS or target_methods[0] not in methods):
+        print(f"method not found: {args.method.upper()} {path}", file=sys.stderr)
+        return 2
     out = {"path": path, "operations": {}}
     for m in target_methods:
         op = methods.get(m)
@@ -142,7 +147,7 @@ def cmd_show(spec: dict, args) -> int:
             "operationId": op.get("operationId"),
             "deprecated": op.get("deprecated"),
             "x-ym-section": op.get("x-ym-section"),
-            "security": op.get("security"),
+            "security": op.get("security", spec.get("security", [])),
             "parameters": merge_params(op.get("parameters")),
             "requestBody": deref_one_level(spec, op.get("requestBody")),
             "responses": deref_one_level(spec, op.get("responses", {})),
@@ -156,7 +161,7 @@ def cmd_tags(spec: dict, args) -> int:
     counts = {}
     for path, methods in spec["paths"].items():
         for method, op in methods.items():
-            if method not in ("get", "post", "put", "delete", "patch"):
+            if method not in METHODS:
                 continue
             sect = op.get("x-ym-section") or {}
             label = sect.get("tag") or "(untagged)"
@@ -176,8 +181,8 @@ def main() -> int:
     p_search.add_argument("--exact", action="store_true", help="disable Russian-stem fallback")
 
     p_show = sub.add_parser("show", help="show full details of an endpoint")
-    p_show.add_argument("path", help="exact path or unique substring, e.g. /v3/product/info/list")
-    p_show.add_argument("--method", help="get/post/put/delete/patch (default: all defined for this path)")
+    p_show.add_argument("path", help="exact path or unique substring, e.g. /v2/campaigns")
+    p_show.add_argument("--method", help="HTTP method (default: all defined for this path)")
 
     sub.add_parser("tags", help="list all sections with endpoint counts")
 
